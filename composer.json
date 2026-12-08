@@ -1,0 +1,81 @@
+{
+    "name": "aelith/monolog-discord",
+    "description": "Send Monolog logs to Discord channels through webhooks or a bot, routed by level, channel and context (project, tenant...). Standalone or as a Symfony bundle.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": [
+        "monolog",
+        "discord",
+        "logging",
+        "logger",
+        "handler",
+        "webhook",
+        "bot",
+        "alerting",
+        "symfony",
+        "symfony-bundle",
+        "psr-3"
+    ],
+    "homepage": "https://github.com/aelith-studio/monolog-discord",
+    "authors": [
+        {
+            "name": "Aelith Studio",
+            "homepage": "https://github.com/aelith-studio"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/aelith-studio/monolog-discord/issues",
+        "source": "https://github.com/aelith-studio/monolog-discord",
+        "docs": "https://github.com/aelith-studio/monolog-discord/tree/main/docs",
+        "security": "https://github.com/aelith-studio/monolog-discord/security/policy"
+    },
+    "require": {
+        "php": ">=8.1",
+        "monolog/monolog": "^3.0",
+        "symfony/http-client": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-client-contracts": "^3.0",
+        "symfony/polyfill-mbstring": "^1.27"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0 || ^13.0",
+        "symfony/config": "^6.4 || ^7.0 || ^8.0",
+        "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
+        "symfony/yaml": "^6.4 || ^7.0 || ^8.0"
+    },
+    "conflict": {
+        "symfony/config": "<6.4",
+        "symfony/dependency-injection": "<6.4",
+        "symfony/http-kernel": "<6.4"
+    },
+    "suggest": {
+        "symfony/monolog-bundle": "To plug the handler into Symfony's logger with the bundle shipped here"
+    },
+    "autoload": {
+        "psr-4": {
+            "Aelith\\MonologDiscord\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Aelith\\MonologDiscord\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "phpstan": "phpstan analyse",
+        "qa": [
+            "@composer validate --strict --no-check-publish",
+            "@cs",
+            "@phpstan",
+            "@test"
+        ]
+    }
+}

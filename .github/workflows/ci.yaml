@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  qa:
+    name: Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - run: composer qa
+
+  tests:
+    name: PHP ${{ matrix.php }} · Symfony ${{ matrix.symfony }} ${{ matrix.dependencies == 'lowest' && '(lowest)' || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Lowest supported everything: PHP 8.1, Symfony 6.4 LTS, Monolog 3.0.
+          - { php: '8.1', symfony: '6.4.*', dependencies: lowest }
+          - { php: '8.2', symfony: '6.4.*', dependencies: highest }
+          - { php: '8.3', symfony: '7.4.*', dependencies: highest }
+          - { php: '8.4', symfony: '7.4.*', dependencies: highest }
+          - { php: '8.4', symfony: '8.*', dependencies: highest }
+          - { php: '8.5', symfony: '8.*', dependencies: highest }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Pin Symfony ${{ matrix.symfony }}
+        env:
+          SYMFONY: ${{ matrix.symfony }}
+        run: >-
+          composer require --dev --no-update --no-interaction
+          "symfony/http-client:$SYMFONY" "symfony/config:$SYMFONY"
+          "symfony/dependency-injection:$SYMFONY" "symfony/http-kernel:$SYMFONY"
+          "symfony/yaml:$SYMFONY"
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
+
+      - run: vendor/bin/phpunit

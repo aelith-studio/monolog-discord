@@ -1,0 +1,32 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove webhook URLs and bot tokens from everything you paste. For a security issue, use
+        the [private report](https://github.com/aelith-studio/monolog-discord/security/advisories/new) instead.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: aelith/monolog-discord, PHP, monolog/monolog and Symfony (if used).
+      placeholder: monolog-discord 1.0.0, PHP 8.3.14, Monolog 3.8.1, Symfony 7.4.2
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration
+      description: The `aelith_monolog_discord` and `monolog` configuration, or the code building the handler.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you logged, what you expected in Discord, and what you got. Include any `[monolog-discord]` line from PHP's error log.
+    validations:
+      required: true
